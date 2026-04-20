@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>통증 기록 — 안면통증 클리닉</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --white: #ffffff;
+    --border: #e0d9cf;
+    --text: #1c1c1c;
+    --muted: #7a7168;
+    --accent: #2d5a8e;
+    --accent-light: #eef4fb;
+    --accent-border: #b8d0ea;
+    --green: #2a6b4a;
+    --green-light: #eef7f2;
+    --amber: #8b5e1a;
+    --amber-light: #fdf6ec;
+    --btn-radius: 14px;
+    --card-radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; min-height: 100vh; flex-direction: column; }
+  .page.active { display: flex; }
+
+  /* ── PAGE 1: START ── */
+  #page1 {
+    background: #1c2a3a;
+    color: #fff;
+    padding: 48px 28px 40px;
+    justify-content: space-between;
+  }
+  .start-top { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .clinic-label {
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #7a9bbf;
+    margin-bottom: 32px;
+  }
+  .somatic-quote {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 400;
+    line-height: 1.7;
+    color: #e8eef5;
+    margin-bottom: 20px;
+  }
+  .somatic-quote em {
+    font-style: normal;
+    color: #7ab8f0;
+  }
+  .date-display {
+    font-size: 13px;
+    color: #7a9bbf;
+    margin-bottom: 48px;
+  }
+  .btn-start {
+    width: 100%;
+    padding: 20px;
+    background: #2d5a8e;
+    color: #fff;
+    border: none;
+    border-radius: var(--btn-radius);
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    letter-spacing: .04em;
+  }
+  .btn-start:active { transform: scale(.98); background: #234872; }
+
+  /* ── PAGE 2 & 3 ── */
+  .page-inner {
+    padding: 28px 24px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .page-step {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width .3s ease;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 22px 20px;
+  }
+  .q-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  /* ── PAIN SCALE ── */
+  .pain-scale {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .emoji-display {
+    text-align: center;
+    padding: 12px 16px;
+    background: var(--accent-light);
+    border-radius: 12px;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 56px;
+  }
+  .emoji-display .emoji { font-size: 28px; }
+  .emoji-display .emoji-label { font-size: 15px; color: var(--accent); font-weight: 600; }
+  .scale-buttons {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 4px;
+  }
+  .scale-btn {
+    padding: 12px 2px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+  }
+  .scale-btn:active { transform: scale(.95); }
+  .scale-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .scale-hint { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* ── LOCATION BUTTONS ── */
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .choice-btn {
+    padding: 16px 12px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--btn-radius);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+  }
+  .choice-btn:active { transform: scale(.97); }
+  .choice-btn.selected {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .choice-btn.selected-green {
+    background: var(--green-light);
+    border-color: var(--green);
+    color: var(--green);
+    font-weight: 700;
+  }
+  .choice-btn.selected-amber {
+    background: var(--amber-light);
+    border-color: var(--amber);
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  /* ── SENSATION BUTTONS ── */
+  .sensation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* ── YES/NO ── */
+  .yesno-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .yesno-btn {
+    padding: 20px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--btn-radius);
+    font-size: 17px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+  }
+  .yesno-btn:active { transform: scale(.97); }
+  .yesno-btn.yes.selected { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .yesno-btn.no.selected { background: #f5f3ef; border-color: #aaa; color: #555; }
+
+  /* ── TEXT INPUT ── */
+  .sub-input {
+    margin-top: 12px;
+    display: none;
+  }
+  .sub-input.visible { display: block; }
+  .sub-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .sub-textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    resize: none;
+    outline: none;
+    min-height: 80px;
+    transition: border-color .2s;
+  }
+  .sub-textarea:focus { border-color: var(--accent); }
+
+  /* ── SUBMIT BUTTON ── */
+  .btn-next {
+    width: 100%;
+    padding: 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--btn-radius);
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    margin-top: auto;
+  }
+  .btn-next:active { transform: scale(.98); }
+  .btn-next:disabled { background: #b0c4d8; cursor: not-allowed; }
+
+  /* ── PAGE 4: COMPLETE ── */
+  #page4 {
+    background: var(--green-light);
+    padding: 48px 28px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+  .complete-icon { font-size: 64px; }
+  .complete-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .complete-msg { font-size: 15px; color: #3a5a4a; line-height: 1.8; }
+  .complete-day { font-size: 13px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ── PAGE 1: 시작 ── -->
+<div class="page active" id="page1">
+  <div class="start-top">
+    <div class="clinic-label">안면통증 클리닉 · 통증 기록</div>
+    <div class="somatic-quote">
+      통증이 느껴질 때,<br>
+      <em>없애려 하지 마세요.</em><br>
+      지금 어디서, 어떻게 느껴지는지<br>
+      그냥 바라봐주세요.<br><br>
+      바라보는 것 자체가<br>
+      신경계를 안정시킵니다.
+    </div>
+    <div class="date-display" id="dateDisplay"></div>
+  </div>
+  <button class="btn-start" onclick="goPage(2)">기록 시작하기 →</button>
+</div>
+
+<!-- ── PAGE 2: 문항 1-3 ── -->
+<div class="page" id="page2">
+  <div class="page-inner">
+    <div class="page-header">
+      <span class="page-step">1 / 2</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="q-card">
+      <div class="q-num">문항 01</div>
+      <div class="q-text">오늘 하루 가장 높았던<br>통증 강도는?</div>
+      <div class="pain-scale">
+        <div class="emoji-display" id="emojiDisplay1">
+          <span class="emoji" id="emoji1">😶</span>
+          <span class="emoji-label" id="emojiLabel1">선택해주세요</span>
+        </div>
+        <div class="scale-buttons" id="scale1">
+          <button class="scale-btn" onclick="selectScale(1,0)">0</button>
+          <button class="scale-btn" onclick="selectScale(1,1)">1</button>
+          <button class="scale-btn" onclick="selectScale(1,2)">2</button>
+          <button class="scale-btn" onclick="selectScale(1,3)">3</button>
+          <button class="scale-btn" onclick="selectScale(1,4)">4</button>
+          <button class="scale-btn" onclick="selectScale(1,5)">5</button>
+          <button class="scale-btn" onclick="selectScale(1,6)">6</button>
+          <button class="scale-btn" onclick="selectScale(1,7)">7</button>
+          <button class="scale-btn" onclick="selectScale(1,8)">8</button>
+          <button class="scale-btn" onclick="selectScale(1,9)">9</button>
+          <button class="scale-btn" onclick="selectScale(1,10)">10</button>
+        </div>
+        <div class="scale-hint"><span>없음</span><span>극심함</span></div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card">
+      <div class="q-num">문항 02</div>
+      <div class="q-text">지금 이 순간<br>통증 강도는?</div>
+      <div class="pain-scale">
+        <div class="emoji-display" id="emojiDisplay2">
+          <span class="emoji" id="emoji2">😶</span>
+          <span class="emoji-label" id="emojiLabel2">선택해주세요</span>
+        </div>
+        <div class="scale-buttons" id="scale2">
+          <button class="scale-btn" onclick="selectScale(2,0)">0</button>
+          <button class="scale-btn" onclick="selectScale(2,1)">1</button>
+          <button class="scale-btn" onclick="selectScale(2,2)">2</button>
+          <button class="scale-btn" onclick="selectScale(2,3)">3</button>
+          <button class="scale-btn" onclick="selectScale(2,4)">4</button>
+          <button class="scale-btn" onclick="selectScale(2,5)">5</button>
+          <button class="scale-btn" onclick="selectScale(2,6)">6</button>
+          <button class="scale-btn" onclick="selectScale(2,7)">7</button>
+          <button class="scale-btn" onclick="selectScale(2,8)">8</button>
+          <button class="scale-btn" onclick="selectScale(2,9)">9</button>
+          <button class="scale-btn" onclick="selectScale(2,10)">10</button>
+        </div>
+        <div class="scale-hint"><span>없음</span><span>극심함</span></div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card">
+      <div class="q-num">문항 03</div>
+      <div class="q-text">오늘 통증이 주로<br>어디서 느껴졌나요?</div>
+      <div class="choice-grid" id="location">
+        <button class="choice-btn" onclick="selectChoice('location', this)">혀</button>
+        <button class="choice-btn" onclick="selectChoice('location', this)">입천장</button>
+        <button class="choice-btn" onclick="selectChoice('location', this)">잇몸</button>
+        <button class="choice-btn" onclick="selectChoice('location', this)">턱</button>
+        <button class="choice-btn" onclick="selectChoice('location', this)">뺨</button>
+        <button class="choice-btn" onclick="selectChoice('location', this)">기타</button>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="q-num" style="margin-bottom:8px">어떤 느낌이었나요?</div>
+        <div class="sensation-grid" id="sensation">
+          <button class="choice-btn" onclick="selectChoice('sensation', this)">화끈거리는</button>
+          <button class="choice-btn" onclick="selectChoice('sensation', this)">얼얼한</button>
+          <button class="choice-btn" onclick="selectChoice('sensation', this)">쑤시는</button>
+          <button class="choice-btn" onclick="selectChoice('sensation', this)">당기는</button>
+          <button class="choice-btn" onclick="selectChoice('sensation', this)">먹먹한</button>
+          <button class="choice-btn" onclick="selectChoice('sensation', this)">잘 모르겠다</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-next" id="btnNext2" onclick="goPage(3)">다음 →</button>
+  </div>
+</div>
+
+<!-- ── PAGE 3: 문항 4-7 ── -->
+<div class="page" id="page3">
+  <div class="page-inner">
+    <div class="page-header">
+      <span class="page-step">2 / 2</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card">
+      <div class="q-num">문항 04</div>
+      <div class="q-text">오늘 통증이<br>심해졌던 순간이 있었나요?</div>
+      <div class="yesno-grid">
+        <button class="yesno-btn yes" onclick="selectYesNo('q4', 'yes', this)">있었다</button>
+        <button class="yesno-btn no" onclick="selectYesNo('q4', 'no', this)">없었다</button>
+      </div>
+      <div class="sub-input" id="q4sub">
+        <div class="sub-label">그때 뭘 하고 있었나요?</div>
+        <textarea class="sub-textarea" id="q4text" placeholder="자유롭게 적어주세요"></textarea>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-card">
+      <div class="q-num">문항 05</div>
+      <div class="q-text">오늘 편안한 순간이<br>있었나요?</div>
+      <div class="yesno-grid">
+        <button class="yesno-btn yes" onclick="selectYesNo('q5', 'yes', this)">있었다</button>
+        <button class="yesno-btn no" onclick="selectYesNo('q5', 'no', this)">없었다</button>
+      </div>
+      <div class="sub-input" id="q5sub">
+        <div class="sub-label">그때 뭘 하고 있었나요?</div>
+        <textarea class="sub-textarea" id="q5text" placeholder="자유롭게 적어주세요"></textarea>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-card">
+      <div class="q-num">문항 06</div>
+      <div class="q-text">"이 통증은 절대 안 나을 것 같다"<br>이런 생각이 드셨나요?</div>
+      <div class="choice-grid" id="catastrophe" style="grid-template-columns: 1fr 1fr 1fr;">
+        <button class="choice-btn" onclick="selectChoice('catastrophe', this)">전혀</button>
+        <button class="choice-btn" onclick="selectChoice('catastrophe', this)">조금</button>
+        <button class="choice-btn" onclick="selectChoice('catastrophe', this)">많이</button>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-card">
+      <div class="q-num">문항 07</div>
+      <div class="q-text">오늘 수면은<br>어땠나요?</div>
+      <div class="choice-grid" id="sleep" style="grid-template-columns: 1fr 1fr 1fr;">
+        <button class="choice-btn" onclick="selectChoice('sleep', this)">잘 잠</button>
+        <button class="choice-btn" onclick="selectChoice('sleep', this)">중간</button>
+        <button class="choice-btn" onclick="selectChoice('sleep', this)">못 잠</button>
+      </div>
+    </div>
+
+    <button class="btn-next" id="btnSubmit" onclick="submitForm()">제출하기 ✓</button>
+  </div>
+</div>
+
+<!-- ── PAGE 4: 완료 ── -->
+<div class="page" id="page4">
+  <div class="complete-icon">✅</div>
+  <div class="complete-title">오늘 기록 완료!</div>
+  <div class="complete-msg">
+    오늘도 통증을 바라봐주셨습니다.<br>
+    이 작은 기록이 신경계를<br>조금씩 안정시킵니다.
+  </div>
+  <div class="complete-day" id="completeDay"></div>
+</div>
+
+<script>
+  // ── 환자 ID (QR별로 이 값만 바꿉니다) ──
+  const PATIENT_ID = 'patient_11';
+
+  // ── Google Sheets 웹앱 URL (나중에 여기에 교수님 URL 입력) ──
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyKO2PM6xawMhOPqP5GxBBNZw-MxMJfbJLXSyOjl14wwy4YFB9Z0YtwVzqoBmYSBESM/exec';
+
+  // ── 데이터 저장소 ──
+  const data = {
+    patientId: PATIENT_ID,
+    timestamp: '',
+    date: '',
+    maxPain: null,
+    nowPain: null,
+    location: '',
+    sensation: '',
+    worsenedYN: '',
+    worsenedWhat: '',
+    comfortYN: '',
+    comfortWhat: '',
+    catastrophe: '',
+    sleep: ''
+  };
+
+  // ── 날짜 표시 ──
+  function formatDate() {
+    const now = new Date();
+    const days = ['일','월','화','수','목','금','토'];
+    return `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+  }
+
+  document.getElementById('dateDisplay').textContent = formatDate();
+  data.date = formatDate();
+  data.timestamp = new Date().toISOString();
+
+  // ── 페이지 이동 ──
+  function goPage(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + n).classList.add('active');
+    window.scrollTo(0, 0);
+    if (n === 4) {
+      document.getElementById('completeDay').textContent =
+        `14일 중 오늘 기록 완료 · ${formatDate()}`;
+    }
+  }
+
+  // ── 통증 스케일 ──
+  const emojiMap = {
+    0:  { emoji: '😊', label: '통증 없음 (0점)' },
+    1:  { emoji: '🙂', label: '거의 없음 (1점)' },
+    2:  { emoji: '🙂', label: '약간 있음 (2점)' },
+    3:  { emoji: '😐', label: '약간 불편 (3점)' },
+    4:  { emoji: '😐', label: '중간 정도 (4점)' },
+    5:  { emoji: '😟', label: '중간 정도 (5점)' },
+    6:  { emoji: '😟', label: '꽤 심함 (6점)' },
+    7:  { emoji: '😣', label: '많이 심함 (7점)' },
+    8:  { emoji: '😣', label: '매우 심함 (8점)' },
+    9:  { emoji: '😭', label: '극심함 (9점)' },
+    10: { emoji: '😭', label: '극심한 통증 (10점)' }
+  };
+
+  function selectScale(qNum, val) {
+    // 2번(현재통증)이 1번(최고통증)보다 높으면 막기
+    if (qNum === 2 && data.maxPain !== null && val > data.maxPain) {
+      alert(`현재 통증(${val}점)은 오늘 최고 통증(${data.maxPain}점)보다 높을 수 없습니다.`);
+      return;
+    }
+    data[qNum === 1 ? 'maxPain' : 'nowPain'] = val;
+    document.querySelectorAll(`#scale${qNum} .scale-btn`).forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+    const map = emojiMap[val];
+    document.getElementById(`emoji${qNum}`).textContent = map.emoji;
+    document.getElementById(`emojiLabel${qNum}`).textContent = map.label;
+    // 1번 바꿨을 때 2번이 이미 더 높으면 2번 초기화
+    if (qNum === 1 && data.nowPain !== null && data.nowPain > val) {
+      data.nowPain = null;
+      document.querySelectorAll('#scale2 .scale-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('emoji2').textContent = '😶';
+      document.getElementById('emojiLabel2').textContent = '다시 선택해주세요';
+    }
+  }
+
+  // ── 페이지 이동 (필수응답 검증 포함) ──
+  function goPage(n) {
+    if (n === 3) {
+      if (data.maxPain === null) {
+        alert('문항 01: 오늘 최고 통증 강도를 선택해주세요.');
+        return;
+      }
+      if (data.nowPain === null) {
+        alert('문항 02: 현재 통증 강도를 선택해주세요.');
+        return;
+      }
+    }
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + n).classList.add('active');
+    window.scrollTo(0, 0);
+    if (n === 4) {
+      document.getElementById('completeDay').textContent =
+        `14일 중 오늘 기록 완료 · ${formatDate()}`;
+    }
+  }
+
+  // ── 선택지 (단일 선택) ──
+  function selectChoice(group, btn) {
+    const container = document.getElementById(group);
+    container.querySelectorAll('.choice-btn').forEach(b => {
+      b.classList.remove('selected', 'selected-green', 'selected-amber');
+    });
+    btn.classList.add('selected');
+    if (group === 'location') data.location = btn.textContent;
+    if (group === 'sensation') data.sensation = btn.textContent;
+    if (group === 'catastrophe') data.catastrophe = btn.textContent;
+    if (group === 'sleep') data.sleep = btn.textContent;
+  }
+
+  // ── 있었다/없었다 ──
+  function selectYesNo(q, val, btn) {
+    const card = btn.closest('.q-card');
+    card.querySelectorAll('.yesno-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const subInput = document.getElementById(q + 'sub');
+    if (val === 'yes') {
+      subInput.classList.add('visible');
+    } else {
+      subInput.classList.remove('visible');
+    }
+    if (q === 'q4') data.worsenedYN = val === 'yes' ? '있었다' : '없었다';
+    if (q === 'q5') data.comfortYN = val === 'yes' ? '있었다' : '없었다';
+  }
+
+  // ── 제출 ──
+  async function submitForm() {
+    data.worsenedWhat = document.getElementById('q4text').value;
+    data.comfortWhat = document.getElementById('q5text').value;
+    data.timestamp = new Date().toISOString();
+
+    const btn = document.getElementById('btnSubmit');
+    btn.textContent = '저장 중...';
+    btn.disabled = true;
+
+    try {
+      await fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch (e) {
+      // no-cors 모드에서는 오류 무시
+    }
+
+    goPage(4);
+  }
+</script>
+</body>
+</html>
